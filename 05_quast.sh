@@ -77,7 +77,7 @@ while read -r SAMPLE; do
     # rsync results from /tmp to NFS target - file-by-file, no directory lock issues
     echo "==> rsyncing quast results for $SAMPLE to NFS..."
     mkdir -p "$QUAST/$SAMPLE"
-    rsync -a "$TMP_QUAST/" "$QUAST/$SAMPLE/" \
+    rsync -a --inplace "$TMP_QUAST/" "$QUAST/$SAMPLE/" \
         || { echo "ERROR: rsync failed for $SAMPLE"; let cnt--; continue; }
 
     # Clean up /tmp
@@ -99,11 +99,11 @@ while read -r SAMPLE; do
 
     # Copy genome to destinations
     if [ -n "$GENOMES" ]; then
-        rsync -a "$FASTAout" "$GENOMES/" \
+        rsync -a --inplace "$FASTAout" "$GENOMES/" \
             || echo "WARNING: rsync to GENOMES failed for $SAMPLE"
     fi
 
-    rsync -a "$FASTAout" "$FASTAarchive/" \
+    rsync -a --inplace "$FASTAout" "$FASTAarchive/" \
         || echo "WARNING: rsync to FASTAarchive failed for $SAMPLE"
 
     echo -e "$SAMPLE\t$No\t$LC\t$TL\t$N50" >> "$METRICS"

@@ -64,7 +64,7 @@ setup_db() {
     # so NFS locks on .git objects are not a problem
     echo "==> rsyncing $db_name into place..."
     mkdir -p "$db_path"
-    rsync -a --delete "$tmp_path/" "$db_path/" \
+    rsync -a --inplace --delete "$tmp_path/" "$db_path/" \
         || { echo "ERROR: rsync failed for $db_name"; exit 1; }
 
     # Clean up /tmp

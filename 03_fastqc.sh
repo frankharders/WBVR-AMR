@@ -89,7 +89,7 @@ log "FastQC plots zijn gegenereerd in $TRIMMEDSTATS"
 if [ -n "$ARCHIVE" ]; then
     log "Archiveren naar $ARCHIVE..."
     mkdir -p "$ARCHIVE"
-    rsync -av --quiet "$TRIMMEDSTATS" "$ARCHIVE/" && sync
+    rsync -av --inplace --quiet "$TRIMMEDSTATS" "$ARCHIVE/" && sync
     log "Archivering voltooid."
 fi
 

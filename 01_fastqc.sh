@@ -87,7 +87,7 @@ echo "FastQC plots zijn gegenereerd in: $RAWSTATS"
 if [ -n "$ARCHIVE" ]; then
     echo "Kopiëren naar archief: $ARCHIVE"
     mkdir -p "$ARCHIVE"
-    cp -r "$RAWSTATS" "$ARCHIVE/"
+    cp -r --reflink=never "$RAWSTATS" "$ARCHIVE/"
 fi
 
 exit 0

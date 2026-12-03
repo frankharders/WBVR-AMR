@@ -90,7 +90,10 @@ log "BUSCO analyse voltooid."
 echo -e "\nBUSCO\nDe kwaliteit van de genomen is gecontroleerd met BUSCO (prokaryote tree).\n" >> "$GenRep";
 
 # Sanitizer
-tr -d '\15\302\240' < "$0" > "$0.tmp" && mv "$0.tmp" "$0"
+# Alleen herschrijven als er iets te verwijderen is: mv is een rename op NFS
+if LC_ALL=C grep -q $'[\r\302\240]' "$0"; then
+    tr -d '\15\302\240' < "$0" > "$0.tmp" && mv "$0.tmp" "$0"
+fi
 chmod +x "$0"
 
 exit 0

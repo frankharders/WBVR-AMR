@@ -119,16 +119,16 @@ BACKUP="$PWD"/"$project"-backup;
 #  list of files & folders for backup
 
 ## files to be copied to backup folder
-cp "$PWD"/*.xls* "$BACKUP"; # keytable and or SSF
-cp "$PWD"/*.txt "$BACKUP"; # sample file
-cp "$PWD"/*.lst "$BACKUP"; # sample lists
-cp "$PWD"/*.sh "$BACKUP"; # all scripts used
+cp --reflink=never "$PWD"/*.xls* "$BACKUP"; # keytable and or SSF
+cp --reflink=never "$PWD"/*.txt "$BACKUP"; # sample file
+cp --reflink=never "$PWD"/*.lst "$BACKUP"; # sample lists
+cp --reflink=never "$PWD"/*.sh "$BACKUP"; # all scripts used
 
 ## folders to be copied to backup folder
-cp -r "$PWD"/references "$BACKUP"; # all used references
-cp -r "$PWD"/"$QUAST" "$BACKUP"; # analysis of assembled genomes
-cp -r "$PWD"/"$RESFINDER" "$BACKUP"; # resfinder analysis
-cp -r "$PWD"/"$GENOMES" "$BACKUP"; # draft genomes
+cp -r --reflink=never "$PWD"/references "$BACKUP"; # all used references
+cp -r --reflink=never "$PWD"/"$QUAST" "$BACKUP"; # analysis of assembled genomes
+cp -r --reflink=never "$PWD"/"$RESFINDER" "$BACKUP"; # resfinder analysis
+cp -r --reflink=never "$PWD"/"$GENOMES" "$BACKUP"; # draft genomes
 
 
 # output tar file with all selected data for backup

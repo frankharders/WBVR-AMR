@@ -69,7 +69,10 @@ if [ -f "$CHECKM2_OUT/quality_report.tsv" ]; then
 fi
 
 # Sanitizer (verwijder verborgen karakters)
-tr -d '\15\302\240' < "$0" > "$0.tmp" && mv "$0.tmp" "$0"
+# Alleen herschrijven als er iets te verwijderen is: mv is een rename op NFS
+if LC_ALL=C grep -q $'[\r\302\240]' "$0"; then
+    tr -d '\15\302\240' < "$0" > "$0.tmp" && mv "$0.tmp" "$0"
+fi
 chmod +x "$0"
 
 log "CheckM2 script is gereed."

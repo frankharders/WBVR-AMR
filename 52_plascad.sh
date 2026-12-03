@@ -33,11 +33,9 @@ SAMPLE=$(cat "$FILE" | awk 'NR=='"$count0");
 
 mkdir -p "$PLASMID"/"$SAMPLE";
 
-cp "$GENOME"/"$SAMPLE"'.fa' "$PLASMID";
-
 GENOMEin="$PLASMID"/"$SAMPLE".fasta;
 
-mv "$PLASMID"/"$SAMPLE"'.fa' "$GENOMEin";
+cp --reflink=never "$GENOME"/"$SAMPLE"'.fa' "$GENOMEin";
 
 	Plascad -i "$GENOMEin" ;
 

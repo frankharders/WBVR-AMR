@@ -78,7 +78,10 @@ mlstCnt=$(ls "$MLST_OUT"/*.csv 2>/dev/null | wc -l)
 echo -e "\nMLST Typing\nVan $mlstCnt samples is het Sequence Type (ST) bepaald via PubMLST.\n" >> "$GenRep"
 
 # Sanitizer
-tr -d '\15\302\240' < "$0" > "$0.tmp" && mv "$0.tmp" "$0"
+# Alleen herschrijven als er iets te verwijderen is: mv is een rename op NFS
+if LC_ALL=C grep -q $'[\r\302\240]' "$0"; then
+    tr -d '\15\302\240' < "$0" > "$0.tmp" && mv "$0.tmp" "$0"
+fi
 chmod +x "$0"
 
 exit 0

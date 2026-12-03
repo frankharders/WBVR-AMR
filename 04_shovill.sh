@@ -68,32 +68,44 @@ while IFS= read -r SAMPLE <&3 || [[ -n "$SAMPLE" ]]; do
         continue
     fi
 
-    # Run Shovill
-    if ! shovill --outdir "$OUTPUTDIR" --depth "$DEPTH" --minlen "$CONTIGLENGTH" \
+    # Shovill draait op lokale schijf: shovill en SPAdes hernoemen bestanden
+    # (File::Copy move), en een rename op de NFS-mount kan blijven hangen in
+    # do_renameat2. Daarna kopieert rsync --inplace zonder renames naar NFS.
+    LOCALDIR="${TMPDIR:-/tmp}/shovill_${SAMPLE}_$$"
+    rm -rf "$LOCALDIR"
+
+    if ! shovill --outdir "$LOCALDIR" --depth "$DEPTH" --minlen "$CONTIGLENGTH" \
                 --mincov "$MINCOV" --keepfiles --assembler "$ASSEMBLER" \
                 --namefmt "${SAMPLE}_contig%05d" --force --R1 "$R1" --R2 "$R2" </dev/null; then
         log "ERROR: Shovill gefaald voor $SAMPLE"
+        rm -rf "$LOCALDIR"
         continue
     fi
 
-    sync
-    sleep 2
-
-    FASTAIN="$OUTPUTDIR/contigs.fa"
+    FASTAIN="$LOCALDIR/contigs.fa"
     # Aangepast naar simpele .fa extensie zonder _contigs
-    FASTAOUT_LOCAL="$OUTPUTDIR/${SAMPLE}.fa"
+    FASTAOUT_LOCAL="$LOCALDIR/${SAMPLE}.fa"
     FASTAOUT_FINAL="$GENOMES2/${SAMPLE}.fa"
 
     if [[ -s "$FASTAIN" ]]; then
         log "Stap 1: Formatteren lokaal naar ${SAMPLE}.fa..."
         cat "$FASTAIN" | perl -ne 'if(/^>/){print "\n" if $i; print $_; $i=1}else{s/\s+//g; print $_} END{print "\n"}' > "$FASTAOUT_LOCAL"
-        
-        log "Stap 2: Publiceren naar genomes folder via rsync..."
-        rsync -a "$FASTAOUT_LOCAL" "$FASTAOUT_FINAL"
-        
-        sync
-        sleep 1
     fi
+
+    log "Stap 2: Shovill-resultaten naar $OUTPUTDIR via rsync..."
+    mkdir -p "$OUTPUTDIR"
+    if ! rsync -a --inplace "$LOCALDIR/" "$OUTPUTDIR/"; then
+        log "ERROR: rsync naar $OUTPUTDIR gefaald voor $SAMPLE (lokale kopie blijft in $LOCALDIR)"
+        continue
+    fi
+
+    if [[ -s "$FASTAOUT_LOCAL" ]]; then
+        log "Stap 3: Publiceren naar genomes folder via rsync..."
+        rsync -a --inplace "$FASTAOUT_LOCAL" "$FASTAOUT_FINAL"
+    fi
+
+    sync
+    rm -rf "$LOCALDIR"
 
 done 3< "$SAMPLES_FILE"
 
